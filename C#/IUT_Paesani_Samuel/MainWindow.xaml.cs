@@ -36,19 +36,28 @@ namespace IUT_Paesani_Samuel
             timerAffichage.Interval = new TimeSpan(0, 0, 0, 0, 100);
             timerAffichage.Tick += TimerAffichage_Tick; 
             timerAffichage.Start();
+            //textBoxRéception.TextWrapping = TextWrapping.NoWrap;
+           
 
 
         }
 
         private void TimerAffichage_Tick(object? sender, EventArgs e)
         {
-            //textBoxRéception.Text += robot.receivedText;
+            //textBoxRéception.Text += robot.receivedText
             // robot.receivedText = "";
-            while (robot.byteListReceived.Count > 0)
+            if (robot.byteListReceived.Count > 0)
             {
-                var c = robot.byteListReceived.Dequeue();
-                textBoxRéception.Text += "0x" + c.ToString("X2")+" ";
+                for (int x=0; x < robot.byteListReceived.Count; x++)
+                {
+
+
+                    var c = robot.byteListReceived.Dequeue();
+                    textBoxRéception.AppendText(c.ToString("X2"));
+                }
+                textBoxRéception.Text += "\n";
             }
+            
         }
 
         public void SerialPort1_DataReceived(object sender, DataReceivedArgs e)
@@ -58,7 +67,8 @@ namespace IUT_Paesani_Samuel
             {
                robot.byteListReceived.Enqueue(e.Data[i]);
             }
-
+            robot.receivedText = "";
+            
         }
 
         private void textBoxEmission_TextChanged(object sender, TextChangedEventArgs e)
@@ -111,15 +121,15 @@ namespace IUT_Paesani_Samuel
 
         private void SendMessage()
         {
-            serialPort1.WriteLine(textBoxEmission.Text);
+            serialPort1.Write(textBoxEmission.Text);
             //textBoxRéception.Text += "Reçu: " + textBoxEmission.Text + "\n" + "\r";
-            textBoxEmission.Text = "";
+            //textBoxEmission.Text = "";
             
         }
         private void ClearMessage()
         {
-            textBoxRéception.Text = " ";
-            textBoxEmission.Text = " ";
+            textBoxRéception.Text = "";
+            textBoxEmission.Text = "";
         }
 
         private void textBoxEmission_KeyUp(object sender, KeyEventArgs e)
