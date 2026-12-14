@@ -53,9 +53,8 @@ namespace IUT_Paesani_Samuel
 
 
                     var c = robot.byteListReceived.Dequeue();
-                    textBoxRéception.AppendText(c.ToString("X2"));
+                    textBoxRéception.Text += "0x"+c.ToString("X2")+" ";
                 }
-                textBoxRéception.Text += "\n";
             }
             
         }
