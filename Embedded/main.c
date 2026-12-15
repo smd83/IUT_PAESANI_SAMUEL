@@ -16,6 +16,8 @@
 #include "Robot.h"
 #include "main.h"
 #include "UART.h"
+#include "CB_TX1.h"
+#include <libpic30.h>
 unsigned long avant=0;
 unsigned char stateRobot;
 static uint8_t OLDSW1=0,OLDSW2=0,OLDSW3=0;
@@ -43,6 +45,7 @@ int main(void) {
     
     InitTimer23();
     InitTimer1();
+    InitTimer4();
     InitUART();
     
     //***********************************************************************************************
@@ -63,7 +66,8 @@ int main(void) {
     // Boucle Principale
     //**********************************************************************************************
     while (1) {
-        
+        SendMessage((unsigned char *)"Aonjour", 7);
+        __delay32(60000000);
         /*while(timestamp <= 59999){
         
             if((!SW1 && OLDSW1 ) || (!SW2 && OLDSW2) || (!SW3 && OLDSW3)){

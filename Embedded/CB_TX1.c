@@ -54,10 +54,10 @@ unsigned char CB_TX1_IsTranmitting(void) {
 int CB_TX1_GetDataSize(void) {
     //return size of data stored in circular buffer
     int dataSize;
-    if (cbTx1Tail < cbTx1Head) {
+    if (cbTx1Tail <= cbTx1Head) {
         dataSize = cbTx1Head - cbTx1Tail;
     } else {
-        dataSize = CBTX1_BUFFER_SIZE - (cbTx1Tail)+(cbTx1Head);
+        dataSize = CBTX1_BUFFER_SIZE - cbTx1Tail + cbTx1Head;
     }
     return dataSize;
 }
@@ -65,6 +65,6 @@ int CB_TX1_GetDataSize(void) {
 int CB_TX1_GetRemainingSize(void) {
     //return size of remaining size in circular buffer
     int remainingSize;
-    remainingSize = CB_TX1_GetDataSize();
+    remainingSize = CBTX1_BUFFER_SIZE - CB_TX1_GetDataSize();
     return remainingSize;
 }
