@@ -66,7 +66,7 @@ int main(void) {
     // Boucle Principale
     //**********************************************************************************************
     while (1) {
-        SendMessage((unsigned char *)"Aonjour", 7);
+        SendMessage((unsigned char *)"Bonjour", 7);
         __delay32(60000000);
         /*while(timestamp <= 59999){
         
