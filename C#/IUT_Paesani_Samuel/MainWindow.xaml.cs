@@ -113,7 +113,7 @@ break;
                     rcvState = StateReception.Payload;
 break;
                 case StateReception.Payload:
-                    for (int i = 0; i < msgDecodedPayloadLength; i++)
+                    for (int i = 1; i < msgDecodedPayloadLength; i++)
                     {
                         msgDecodedPayload[i]=c;
                     }
@@ -200,7 +200,7 @@ break;
                 //textBoxRéception.Text += byteList[i];
             
             }
-            string s = "Bonjour";
+            string s = "bonjour";
             var blist = Encoding.UTF8.GetBytes(s);
             UartEncodeAndSendMessage(0x0080, blist.Length, blist);
            
