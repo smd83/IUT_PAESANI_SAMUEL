@@ -24,6 +24,7 @@ namespace IUT_Paesani_Samuel
         ExtendedSerialPort serialPort1;
         string receivedText = "";
         Robot robot = new Robot();
+        public const byte SOF = 0xFE;
         
         public MainWindow()
         {
@@ -41,6 +42,96 @@ namespace IUT_Paesani_Samuel
 
 
         }
+        public byte CalculateChecksum(int msgFunction, int msgPayloadLength, byte[] msgPayload)
+        {
+            byte Checksum = SOF;
+            
+            Checksum ^= (byte)msgFunction;
+            Checksum ^= (byte)((byte)msgFunction >> 8);
+            Checksum ^= (byte)msgPayloadLength;
+            Checksum ^= (byte)((byte)msgPayloadLength >> 8);
+            for (int i = 0; i < msgPayloadLength; i++)
+            {
+                Checksum ^=msgPayload[i];
+            }
+            
+            return Checksum;
+        }
+        public void UartEncodeAndSendMessage(int msgFunction,int msgPayloadLength, byte[] msgPayload)
+        {
+            byte[] trame = new byte[msgPayloadLength + 6];
+            int pos = 0;
+
+            trame[pos++] = SOF;
+            trame[pos++] = (byte)(msgFunction >> 8);
+            trame[pos++] = (byte)(msgFunction >> 0);
+            trame[pos++] = (byte)((byte)(msgPayloadLength >> 8)&0xFF);
+            trame[pos++] = (byte)(msgPayloadLength & 0xFF);
+            for (int i = 0;i < msgPayloadLength; i++)
+            {
+                trame[pos++] = (byte)(msgPayload[i]&0xFF);
+            }
+            trame[pos++] = (byte)(CalculateChecksum(msgFunction, msgPayloadLength, msgPayload) & 0xFF);
+            serialPort1.Write(trame, 0, trame.Length);
+        }
+        public enum StateReception
+        {
+            Waiting,
+            FunctionMSB,
+            FunctionLSB,
+            PayloadLengthMSB,
+            PayloadLengthLSB,
+            Payload,
+            CheckSum
+        }
+        StateReception rcvState = StateReception.Waiting;
+        int msgDecodedFunction = 0;
+        int msgDecodedPayloadLength = 0;
+        byte[] msgDecodedPayload;
+        int msgDecodedPayloadIndex = 0;
+        private void DecodeMessage(byte c)
+        {
+            switch (rcvState)
+            {
+                case StateReception.Waiting:
+                    if (c == SOF)  rcvState = StateReception.FunctionMSB;
+break;
+                case StateReception.FunctionMSB:
+                    msgDecodedFunction = c >> 8;
+                    rcvState = StateReception.FunctionLSB;
+break;
+                case StateReception.FunctionLSB:
+                     msgDecodedFunction=c;
+                     rcvState = StateReception.PayloadLengthMSB; 
+break;
+                case StateReception.PayloadLengthMSB:
+                    msgDecodedPayloadLength = c >> 8;
+                    rcvState = StateReception.PayloadLengthLSB;
+break;
+                case StateReception.PayloadLengthLSB:
+                    msgDecodedPayloadLength = c;
+                    rcvState = StateReception.Payload;
+break;
+                case StateReception.Payload:
+                    for (int i = 0; i < msgDecodedPayloadLength; i++)
+                    {
+                        msgDecodedPayload[i]=c;
+                    }
+                    rcvState = StateReception.CheckSum;
+break;
+                case StateReception.CheckSum:
+                   byte calculatedChecksum=CalculateChecksum(msgDecodedFunction, msgDecodedPayloadLength, msgDecodedPayload);
+if (calculatedChecksum == c)
+                    {
+                        textBoxRéception.Text = "Réussi"; //Success, on a un message valide
+                    }
+                    rcvState = StateReception.Waiting;
+break;
+                default:
+                    rcvState = StateReception.Waiting;
+                    break;
+            }
+        }
 
         private void TimerAffichage_Tick(object? sender, EventArgs e)
         {
@@ -53,7 +144,9 @@ namespace IUT_Paesani_Samuel
 
 
                     var c = robot.byteListReceived.Dequeue();
-                    textBoxRéception.Text += "0x"+c.ToString("X2")+" ";
+                    DecodeMessage(c);
+                    textBoxRéception.Text += c.ToString("X2")+" ";
+                     
                 }
             }
             
@@ -107,7 +200,10 @@ namespace IUT_Paesani_Samuel
                 //textBoxRéception.Text += byteList[i];
             
             }
-            serialPort1.Write(byteList,0,20);
+            string s = "Bonjour";
+            var blist = Encoding.UTF8.GetBytes(s);
+            UartEncodeAndSendMessage(0x0080, blist.Length, blist);
+           
         }
         private void buttonEnvoyer_KeyUp(object sender, RoutedEventArgs e) { }
         private void buttonTest_KeyUp(object sender, RoutedEventArgs e) { }

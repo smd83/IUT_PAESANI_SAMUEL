@@ -17,6 +17,7 @@
 #include "main.h"
 #include "UART.h"
 #include "CB_TX1.h"
+#include "CB_RX1.h"
 #include <libpic30.h>
 unsigned long avant=0;
 unsigned char stateRobot;
@@ -52,6 +53,7 @@ int main(void) {
     //apppel des fonctions PWM
     //**********************************************************************************************
     InitADC1();
+    int i;
 
     /* PWMSetSpeed(0,MOTEUR_DROIT);
      PWMSetSpeed(0,MOTEUR_GAUCHE);*/
@@ -66,8 +68,14 @@ int main(void) {
     // Boucle Principale
     //**********************************************************************************************
     while (1) {
-        SendMessage((unsigned char *)"Bonjour", 7);
-        __delay32(60000000);
+        for(i=0; i < CB_RX1_GetDataSize();i++)
+        {
+            unsigned char c = CB_RX1_Get();
+            SendMessage(&c,1);
+        }
+        __delay32(1000);
+        //SendMessage((unsigned char *)"Bonjour", 7);
+       // __delay32(60000000);
         /*while(timestamp <= 59999){
         
             if((!SW1 && OLDSW1 ) || (!SW2 && OLDSW2) || (!SW3 && OLDSW3)){
